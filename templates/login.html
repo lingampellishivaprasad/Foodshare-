@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - FoodShare Portal{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 480px; margin-top: 2rem;">
+
+  <div class="card" style="padding: 2rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div class="brand-icon" style="margin: 0 auto 1rem; width: 50px; height: 50px; font-size: 1.6rem;">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--dark);">Welcome Back</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        Sign in to access your FoodShare dashboard
+      </p>
+    </div>
+
+    <form action="{{ url_for('login') }}" method="POST">
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="name@organization.org" value="{{ email or '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">
+        <i class="fa-solid fa-right-to-bracket"></i> Login to Account
+      </button>
+    </form>
+
+    <!-- Hackathon Quick Demo Credentials Auto-Fill Box -->
+    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+      <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 1rem; text-align: center;">
+        <i class="fa-solid fa-bolt" style="color: var(--accent);"></i> Demo Quick Login Shortcuts
+      </h4>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('donor@foodshare.org', 'donor123')">
+          <i class="fa-solid fa-store" style="color: var(--primary);"></i> Login as Food Donor
+        </button>
+        
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('ngo@foodshare.org', 'ngo123')">
+          <i class="fa-solid fa-hand-holding-heart" style="color: var(--accent);"></i> Login as NGO / Shelter
+        </button>
+
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('driver@foodshare.org', 'driver123')">
+          <i class="fa-solid fa-truck-fast" style="color: #2563eb;"></i> Login as Delivery Partner
+        </button>
+
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('admin@foodshare.org', 'admin123')">
+          <i class="fa-solid fa-user-shield" style="color: #7c3aed;"></i> Login as Admin
+        </button>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+      Don't have an account yet? <a href="{{ url_for('register') }}" style="font-weight: 600;">Register here</a>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function fillDemo(email, pwd) {
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pwd;
+}
+</script>
+{% endblock %}

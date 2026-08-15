@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - FoodShare Platform{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 540px; margin-top: 2rem;">
+
+  <div class="card" style="padding: 2rem;">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <div class="brand-icon" style="margin: 0 auto 1rem; width: 50px; height: 50px; font-size: 1.6rem; background: linear-gradient(135deg, var(--accent), #d97706);">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--dark);">Create Your Account</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        Join the ecosystem to donate, receive, or deliver surplus food
+      </p>
+    </div>
+
+    <form action="{{ url_for('register') }}" method="POST">
+      
+      <!-- Role Selection -->
+      <div class="form-group">
+        <label class="form-label">Select Your Role</label>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
+          <label style="border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem 0.4rem; text-align: center; cursor: pointer; font-size: 0.85rem; font-weight: 600;" id="role-label-DONOR">
+            <input type="radio" name="role" value="DONOR" checked style="display: none;" onclick="selectRole('DONOR')">
+            <i class="fa-solid fa-store" style="display: block; margin-bottom: 0.2rem; color: var(--primary);"></i> Donor
+          </label>
+
+          <label style="border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem 0.4rem; text-align: center; cursor: pointer; font-size: 0.85rem; font-weight: 600;" id="role-label-NGO">
+            <input type="radio" name="role" value="NGO" style="display: none;" onclick="selectRole('NGO')">
+            <i class="fa-solid fa-hand-holding-heart" style="display: block; margin-bottom: 0.2rem; color: var(--accent);"></i> NGO / Shelter
+          </label>
+
+          <label style="border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem 0.4rem; text-align: center; cursor: pointer; font-size: 0.85rem; font-weight: 600;" id="role-label-DELIVERY">
+            <input type="radio" name="role" value="DELIVERY" style="display: none;" onclick="selectRole('DELIVERY')">
+            <i class="fa-solid fa-truck-fast" style="display: block; margin-bottom: 0.2rem; color: #2563eb;"></i> Delivery
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="full_name">Full Name / Organization Name</label>
+        <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Green Harvest Hotel" required>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="name@email.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="mobile-input">Mobile Number</label>
+          <input type="tel" id="mobile-input" name="mobile" class="form-control" placeholder="9876543210" required>
+        </div>
+      </div>
+
+      <!-- Simulated OTP Verification Section -->
+      <div class="form-group" style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-sm); border: 1px dashed var(--border);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <label class="form-label" style="margin: 0;"><i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i> Mobile OTP Verification</label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="triggerSimulatedOTP()">
+            Send OTP SMS
+          </button>
+        </div>
+        
+        <input type="text" id="otp-input" name="otp" class="form-control" placeholder="Enter 6-digit OTP (Code: 123456)">
+        <div id="simulated-otp-box" style="display: none;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="Create password" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">
+        <i class="fa-solid fa-check-circle"></i> Complete Registration
+      </button>
+
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+      Already registered? <a href="{{ url_for('login') }}" style="font-weight: 600;">Log in here</a>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function selectRole(role) {
+  ['DONOR', 'NGO', 'DELIVERY'].forEach(r => {
+    const el = document.getElementById('role-label-' + r);
+    if (r === role) {
+      el.style.borderColor = 'var(--primary)';
+      el.style.background = 'var(--primary-light)';
+    } else {
+      el.style.borderColor = 'var(--border)';
+      el.style.background = 'white';
+    }
+  });
+}
+selectRole('DONOR');
+</script>
+{% endblock %}

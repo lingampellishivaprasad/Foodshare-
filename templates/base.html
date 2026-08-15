@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FoodShare - Surplus Food Donation & Redistribution Platform{% endblock %}</title>
+  
+  <meta name="description" content="FoodShare connects surplus food donors with verified NGOs and shelters while tracking the complete journey from donation to delivery.">
+  
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet CSS for Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="brand-logo">
+      <div class="brand-icon">
+        <i class="fa-solid fa-hand-holding-heart"></i>
+      </div>
+      Food<span>Share</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+      <li><a href="{{ url_for('impact') }}" class="nav-link">Impact Dashboard</a></li>
+
+      {% if session.get('user_id') %}
+        {% if session.get('role') == 'DONOR' %}
+          <li><a href="{{ url_for('donor_dashboard') }}" class="nav-link">Donor Dashboard</a></li>
+        {% elif session.get('role') == 'NGO' %}
+          <li><a href="{{ url_for('ngo_dashboard') }}" class="nav-link">NGO Feed</a></li>
+        {% elif session.get('role') == 'DELIVERY' %}
+          <li><a href="{{ url_for('delivery_dashboard') }}" class="nav-link">Deliveries</a></li>
+        {% elif session.get('role') == 'ADMIN' %}
+          <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Console</a></li>
+        {% endif %}
+
+        <li>
+          <span class="role-badge-nav">{{ session.get('role') }}</span>
+        </li>
+        <li>
+          <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout ({{ session.get('full_name').split()[0] }})
+          </a>
+        </li>
+      {% else %}
+        <li><a href="{{ url_for('login') }}" class="nav-link">Login</a></li>
+        <li>
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-user-plus"></i> Register
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container" style="padding-bottom: 0; min-height: auto;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <i class="fa-solid fa-circle-info"></i>
+            <div>{{ message }}</div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Body -->
+  {% block content %}{% endblock %}
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="brand-logo" style="color: white; margin-bottom: 1rem;">
+          <div class="brand-icon">
+            <i class="fa-solid fa-hand-holding-heart"></i>
+          </div>
+          Food<span style="color: #10b981;">Share</span>
+        </div>
+        <p style="font-size: 0.9rem; color: #94a3b8; max-width: 350px;">
+          "No good food should go to waste when someone nearby needs it." Connect surplus food donors directly with verified NGOs, shelters, and delivery partners.
+        </p>
+      </div>
+
+      <div>
+        <h4 style="color: white; margin-bottom: 1rem;">Quick Navigation</h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+          <li><a href="{{ url_for('index') }}" style="color: #94a3b8;">Home Landing</a></li>
+          <li><a href="{{ url_for('impact') }}" style="color: #94a3b8;">Impact Analytics</a></li>
+          <li><a href="{{ url_for('register') }}" style="color: #94a3b8;">Join Platform</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="color: white; margin-bottom: 1rem;">User Roles</h4>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+          <li><a href="{{ url_for('login') }}" style="color: #94a3b8;">Food Donors</a></li>
+          <li><a href="{{ url_for('login') }}" style="color: #94a3b8;">NGOs & Shelters</a></li>
+          <li><a href="{{ url_for('login') }}" style="color: #94a3b8;">Delivery Partners</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="color: white; margin-bottom: 1rem;">Hackathon Demo</h4>
+        <p style="font-size: 0.85rem; color: #64748b;">
+          Built for transparent food redistribution. Persisted with SQLite & Flask backend.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      &copy; 2026 FoodShare Platform. Traceable, Transparent and Measurable Food Rescue.
+    </div>
+  </footer>
+
+  <!-- Leaflet JS for Maps -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Main JavaScript File -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

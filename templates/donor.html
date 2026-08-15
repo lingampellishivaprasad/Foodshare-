@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block title %}Donor Dashboard - FoodShare{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Dashboard Header -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--dark);">
+        <i class="fa-solid fa-store" style="color: var(--primary);"></i> {{ session.get('full_name') }}
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Donor Portal • Manage food donations, track impact, & view trust scores
+      </p>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-lg" onclick="openModal('createDonationModal')">
+      <i class="fa-solid fa-plus-circle"></i> + Create Donation
+    </button>
+  </div>
+
+  <!-- Donor Metrics Grid -->
+  <div class="grid-4" style="margin-bottom: 2.5rem;">
+    
+    <!-- Trust Score Card -->
+    <div class="stat-card" style="border-left: 5px solid var(--primary);">
+      <div class="stat-icon" style="background: #d1fae5; color: var(--primary);">
+        <i class="fa-solid fa-shield-heart"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ trust_score }}/100</div>
+        <div class="stat-label">Donor Trust Score</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #fef3c7; color: var(--accent);">
+        <i class="fa-solid fa-box-archive"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ total_donations }}</div>
+        <div class="stat-label">Total Donations Created</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #dbeafe; color: #2563eb;">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ successful_donations }}</div>
+        <div class="stat-label">Successful Verified Drives</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #fae8ff; color: #c026d3;">
+        <i class="fa-solid fa-bowl-rice"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ meals_supported }}</div>
+        <div class="stat-label">Meals Provided</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main Split Layout -->
+  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    
+    <!-- Left Column: Active & Past Donations -->
+    <div>
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--dark); margin-bottom: 1rem;">
+        Your Food Donations
+      </h2>
+
+      {% if donations %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          {% for item in donations %}
+            <div class="card" style="display: flex; gap: 1.25rem; align-items: center; padding: 1.25rem; flex-wrap: wrap;">
+              <img src="{{ item.image_url }}" alt="{{ item.food_name }}" style="width: 100px; height: 80px; object-fit: cover; border-radius: var(--radius-sm);" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80'">
+
+              <div style="flex: 1; min-width: 200px;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                  <span class="status-pill status-{{ item.status }}">{{ item.status }}</span>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">{{ item.category }}</span>
+                </div>
+                
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 0.25rem;">
+                  {{ item.food_name }}
+                </h3>
+
+                <div style="font-size: 0.85rem; color: var(--text-muted);">
+                  <i class="fa-solid fa-box"></i> {{ item.quantity }} ({{ item.servings }} Servings) • 
+                  <i class="fa-solid fa-clock"></i> Expiry: {{ item.expiry_time | datetimeformat }}
+                </div>
+              </div>
+
+              <div style="text-align: right;">
+                <span class="freshness-timer" data-expiry="{{ item.expiry_time }}">Checking freshness...</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card" style="text-align: center; padding: 3rem;">
+          <i class="fa-solid fa-utensils" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+          <h3>No donations created yet</h3>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Click "+ Create Donation" above to list surplus food for local shelters.</p>
+          <button type="button" class="btn btn-primary" onclick="openModal('createDonationModal')">
+            Create First Donation
+          </button>
+        </div>
+      {% endif %}
+
+      <!-- Digital Certificates Section -->
+      <div style="margin-top: 3rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--dark); margin-bottom: 1rem;">
+          <i class="fa-solid fa-award" style="color: var(--accent);"></i> Digital Recognition Certificates
+        </h2>
+
+        {% if certificates %}
+          <div class="grid-2">
+            {% for cert in certificates %}
+              <div class="card" style="border: 2px solid var(--accent); background: linear-gradient(135deg, #fffdf5, #ffffff);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                  <div>
+                    <span style="font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase;">Official Certificate</span>
+                    <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--dark);">{{ cert.title }}</h3>
+                  </div>
+                  <i class="fa-solid fa-certificate" style="font-size: 2rem; color: var(--accent);"></i>
+                </div>
+
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                  Awarded on {{ cert.issued_date }} for completing {{ cert.donations_count }} verified food rescue drives supporting {{ cert.meals_supported }} meals.
+                </p>
+
+                <a href="{{ url_for('certificate_view', cert_id=cert.id) }}" target="_blank" class="btn btn-accent btn-sm btn-block">
+                  <i class="fa-solid fa-print"></i> View & Print Certificate
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="card" style="background: #f8fafc; border: 1px dashed var(--border);">
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <i class="fa-solid fa-award" style="font-size: 2rem; color: var(--text-muted);"></i>
+              <div>
+                <strong style="display: block; color: var(--dark);">Certificate Unlock Requirement</strong>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                  Complete at least 3 successful verified donations to automatically earn your official FoodShare Certificate of Contribution! (Current: {{ successful_donations }}/3)
+                </span>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Right Column: Trust Score Audit Log -->
+    <div>
+      <div class="card">
+        <h3 class="card-title">
+          <i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i> Trust Score Reasons
+        </h3>
+        
+        <div style="text-align: center; padding: 1rem 0; border-bottom: 1px solid var(--border); margin-bottom: 1rem;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary);">{{ trust_score }}</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Out of 100 Points</div>
+        </div>
+
+        <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem;">Score Activity History</h4>
+
+        {% if trust_history %}
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 400px; overflow-y: auto;">
+            {% for log in trust_history %}
+              <div style="padding: 0.6rem 0.8rem; background: #f8fafc; border-radius: var(--radius-sm); border-left: 3px solid var(--primary); font-size: 0.85rem;">
+                <div style="display: flex; justify-content: space-between; font-weight: 600; color: var(--dark);">
+                  <span>{{ log.event }}</span>
+                  <span style="color: var(--primary);">{{ log.points }}</span>
+                </div>
+                <small style="color: var(--text-muted);">{{ log.date }}</small>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="font-size: 0.85rem; color: var(--text-muted);">No trust score events recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Create Donation Modal -->
+<div class="modal-overlay" id="createDonationModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('createDonationModal')">&times;</button>
+
+    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--dark); margin-bottom: 1.5rem;">
+      <i class="fa-solid fa-plus-circle" style="color: var(--primary);"></i> Create Surplus Food Donation
+    </h2>
+
+    <form onsubmit="submitCreateDonation(event)">
+      
+      <div class="form-group">
+        <label class="form-label" for="food_name">Food Name / Dish Title</label>
+        <input type="text" id="food_name" name="food_name" class="form-control" placeholder="e.g. Chicken Biryani & Salan" required>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="category">Category</label>
+          <select id="category" name="category" class="form-control" required>
+            <option value="Cooked Meals">Cooked Meals</option>
+            <option value="Biryani">Biryani</option>
+            <option value="Rice">Rice</option>
+            <option value="Bakery">Bakery</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Packaged Food">Packaged Food</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="quantity">Quantity (e.g. 15 kg / 50 boxes)</label>
+          <input type="text" id="quantity" name="quantity" class="form-control" placeholder="15 kg" required>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="servings">Estimated Servings (Number of Meals)</label>
+          <input type="number" id="servings" name="servings" class="form-control" value="30" min="1" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="spoilage_hours">Freshness / Spoilage Window</label>
+          <select id="spoilage_hours" name="spoilage_hours" class="form-control">
+            <option value="2">2 Hours (Urgent)</option>
+            <option value="4" selected>4 Hours (Standard)</option>
+            <option value="6">6 Hours</option>
+            <option value="12">12 Hours (Fruits/Bakery)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="description">Food Description & Packaging Info</label>
+        <textarea id="description" name="description" class="form-control" rows="3" placeholder="Specify ingredients, container details, allergen info..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="pickup_address">Pickup Address</label>
+        <input type="text" id="pickup_address" name="pickup_address" class="form-control" placeholder="Building, Street, Landmark, City" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="image_url">Food Image URL (Optional - default image applied if empty)</label>
+        <input type="url" id="image_url" name="image_url" class="form-control" placeholder="https://images.unsplash.com/...">
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+        <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closeModal('createDonationModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="flex: 2;">
+          <i class="fa-solid fa-check"></i> Submit Food Listing
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+{% endblock %}

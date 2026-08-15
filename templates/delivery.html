@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery Partner Dashboard - FoodShare{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--dark);">
+        <i class="fa-solid fa-truck-fast" style="color: #2563eb;"></i> {{ session.get('full_name') }}
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Delivery Partner Portal • Pickup management, route tracking, & delivery status updates
+      </p>
+    </div>
+
+    <div>
+      <span class="role-badge-nav" style="background: #dbeafe; color: #1e40af; font-size: 0.9rem; padding: 0.5rem 1rem;">
+        <i class="fa-solid fa-circle-check"></i> Active Volunteer Dispatch
+      </span>
+    </div>
+  </div>
+
+  <!-- Available Pickups Waiting for Driver -->
+  <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--dark); margin-bottom: 1rem;">
+    Available Pickups (Claimed by Shelter)
+  </h2>
+
+  {% if available_pickups %}
+    <div class="grid-2" style="margin-bottom: 3rem;">
+      {% for item in available_pickups %}
+        <div class="card" style="border-top: 4px solid var(--accent);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+            <div>
+              <span class="status-pill status-CLAIMED">Awaiting Driver</span>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--dark); margin-top: 0.25rem;">{{ item.food_name }}</h3>
+            </div>
+            <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">{{ item.quantity }}</span>
+          </div>
+
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.3rem;">
+            <div><i class="fa-solid fa-store" style="color: var(--primary); width: 20px;"></i> <strong>Pickup:</strong> {{ item.pickup_address }} (Donor: {{ item.donor_name }})</div>
+            <div><i class="fa-solid fa-hand-holding-heart" style="color: var(--accent); width: 20px;"></i> <strong>Destination:</strong> {{ item.ngo_address }} ({{ item.ngo_name }})</div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" onclick="updateDeliveryStatus({{ item.delivery_id }}, 'ASSIGNED')">
+            <i class="fa-solid fa-hand"></i> Accept Pickup Task
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="padding: 1.5rem; margin-bottom: 3rem;">
+      <p style="color: var(--text-muted); margin: 0;">No unclaimed pickup requests available right now.</p>
+    </div>
+  {% endif %}
+
+  <!-- Active Deliveries (Assigned to logged-in driver) -->
+  <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--dark); margin-bottom: 1rem;">
+    Your Active Deliveries & Status Controls
+  </h2>
+
+  {% if active_deliveries %}
+    <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 3rem;">
+      {% for del in active_deliveries %}
+        <div class="card" style="border-left: 5px solid #2563eb; padding: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.25rem;">
+                <span class="status-pill status-{{ del.delivery_status }}">{{ del.delivery_status }}</span>
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--dark);">{{ del.food_name }}</span>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+                Donor: {{ del.donor_name }} • Shelter: {{ del.ngo_name }} ({{ del.ngo_phone }})
+              </p>
+            </div>
+
+            <a href="{{ url_for('tracking', delivery_id=del.delivery_id) }}" class="btn btn-outline btn-sm">
+              <i class="fa-solid fa-map-location-dot"></i> Live Map Simulation
+            </a>
+          </div>
+
+          <!-- Step-by-Step Delivery Action Buttons Pipeline -->
+          <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--dark); margin-bottom: 0.75rem;">
+              <i class="fa-solid fa-sliders" style="color: #2563eb;"></i> Perform Delivery Status Action:
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm {% if del.delivery_status == 'ASSIGNED' %}btn-primary{% else %}btn-outline{% endif %}"
+                      onclick="updateDeliveryStatus({{ del.delivery_id }}, 'PICKED_UP')">
+                <i class="fa-solid fa-box"></i> Confirm Pickup
+              </button>
+
+              <button type="button" class="btn btn-sm {% if del.delivery_status == 'PICKED_UP' %}btn-primary{% else %}btn-outline{% endif %}"
+                      onclick="updateDeliveryStatus({{ del.delivery_id }}, 'IN_TRANSIT')">
+                <i class="fa-solid fa-truck-moving"></i> Start Delivery (In Transit)
+              </button>
+
+              <button type="button" class="btn btn-sm {% if del.delivery_status == 'IN_TRANSIT' %}btn-primary{% else %}btn-outline{% endif %}"
+                      onclick="updateDeliveryStatus({{ del.delivery_id }}, 'NEAR_DESTINATION')">
+                <i class="fa-solid fa-location-crosshairs"></i> Near Destination
+              </button>
+
+              <button type="button" class="btn btn-sm {% if del.delivery_status == 'NEAR_DESTINATION' %}btn-accent{% else %}btn-outline{% endif %}"
+                      onclick="updateDeliveryStatus({{ del.delivery_id }}, 'DELIVERED')">
+                <i class="fa-solid fa-check-double"></i> Confirm Delivery
+              </button>
+            </div>
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card" style="padding: 1.5rem; margin-bottom: 3rem;">
+      <p style="color: var(--text-muted); margin: 0;">You have no active deliveries in progress.</p>
+    </div>
+  {% endif %}
+
+  <!-- Delivery History -->
+  <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--dark); margin-bottom: 1rem;">
+    Completed Delivery History
+  </h2>
+
+  {% if completed_deliveries %}
+    <div class="grid-2">
+      {% for c in completed_deliveries %}
+        <div class="card" style="border-left: 5px solid var(--success);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--dark);">{{ c.food_name }}</h3>
+            <span class="status-pill status-DELIVERED">DELIVERED</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+            Delivered to: <strong>{{ c.ngo_name }}</strong> • Time: {{ c.delivery_time or 'Recently' }}
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color: var(--text-muted);">No completed deliveries yet.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

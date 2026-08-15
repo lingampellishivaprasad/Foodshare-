@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}FoodShare - Home | Food Donation & Redistribution Platform{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="hero-tag"><i class="fa-solid fa-leaf"></i> Zero Waste • Maximum Impact</span>
+      <h1 class="hero-title">No good food should go to waste when someone nearby needs it.</h1>
+      <p class="hero-desc">
+        FoodShare connects surplus food donors with verified NGOs and shelters while tracking the complete journey from donation to delivery.
+      </p>
+
+      <div class="hero-actions">
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-user-plus"></i> Join FoodShare Today
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-accent btn-lg">
+          <i class="fa-solid fa-right-to-bracket"></i> Login to Portal
+        </a>
+        <a href="#explore-section" class="btn btn-outline btn-lg" style="color: white; border-color: rgba(255,255,255,0.4);">
+          <i class="fa-solid fa-magnifying-glass"></i> Explore Donations
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impact Statistics Summary -->
+  <div class="grid-4" style="margin-bottom: 3rem;">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-utensils"></i></div>
+      <div>
+        <div class="stat-value">{{ meals_supported }}</div>
+        <div class="stat-label">Meals Supported</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #fef3c7; color: #d97706;"><i class="fa-solid fa-boxes-packing"></i></div>
+      <div>
+        <div class="stat-value">{{ total_rescued }}</div>
+        <div class="stat-label">Successful Rescue Drives</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #dbeafe; color: #2563eb;"><i class="fa-solid fa-building-ngo"></i></div>
+      <div>
+        <div class="stat-value">{{ active_ngos }}</div>
+        <div class="stat-label">Verified NGOs & Shelters</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #fae8ff; color: #c026d3;"><i class="fa-solid fa-award"></i></div>
+      <div>
+        <div class="stat-value">93/100</div>
+        <div class="stat-label">Avg Donor Trust Score</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three Main Roles Section -->
+  <h2 style="font-size: 2rem; font-weight: 800; color: var(--dark); text-align: center; margin-bottom: 0.5rem;">
+    How FoodShare Works
+  </h2>
+  <p style="text-align: center; color: var(--text-muted); margin-bottom: 2.5rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+    A connected ecosystem built for complete end-to-end transparency and speed.
+  </p>
+
+  <div class="grid-3" style="margin-bottom: 4rem;">
+    
+    <!-- Donor Card -->
+    <div class="card" style="border-top: 4px solid var(--primary); text-align: center;">
+      <div style="width: 70px; height: 70px; background: var(--primary-light); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.25rem;">
+        <i class="fa-solid fa-store"></i>
+      </div>
+      <h3 class="card-title">1. Food Donors</h3>
+      <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        Hotels, corporate cafeterias, event managers, and individuals create surplus food listings with freshness metrics, quantity, and pickup windows.
+      </p>
+      <a href="{{ url_for('register') }}?role=DONOR" class="btn btn-outline btn-block">
+        Register as Donor
+      </a>
+    </div>
+
+    <!-- NGO / Shelter Card -->
+    <div class="card" style="border-top: 4px solid var(--accent); text-align: center;">
+      <div style="width: 70px; height: 70px; background: var(--accent-light); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.25rem;">
+        <i class="fa-solid fa-hand-holding-heart"></i>
+      </div>
+      <h3 class="card-title">2. NGOs & Shelters</h3>
+      <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        Verified shelters view real-time smart matched food feeds based on distance, quantity, and spoilage countdowns. Claim food instantly.
+      </p>
+      <a href="{{ url_for('register') }}?role=NGO" class="btn btn-outline btn-block">
+        Register as NGO
+      </a>
+    </div>
+
+    <!-- Delivery Partner Card -->
+    <div class="card" style="border-top: 4px solid #3b82f6; text-align: center;">
+      <div style="width: 70px; height: 70px; background: #dbeafe; color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.25rem;">
+        <i class="fa-solid fa-truck-fast"></i>
+      </div>
+      <h3 class="card-title">3. Delivery Partners</h3>
+      <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        Volunteers and delivery partners accept pickup tasks and update status in real-time from pickup to delivery on an interactive route map.
+      </p>
+      <a href="{{ url_for('register') }}?role=DELIVERY" class="btn btn-outline btn-block">
+        Register as Delivery Partner
+      </a>
+    </div>
+  </div>
+
+  <!-- Explore Donations Feed -->
+  <div id="explore-section">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--dark);">
+          Available Food Donations
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Real-time surplus food listings ready for pickup by verified shelters.
+        </p>
+      </div>
+
+      <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-lock"></i> Claim Food (Login Required)
+      </a>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="filter-bar">
+      <div style="flex: 1; min-width: 240px;">
+        <input type="text" id="search-input" class="form-control" placeholder="Search by food name or donor...">
+      </div>
+
+      <div>
+        <select id="category-filter" class="form-control">
+          <option value="ALL">All Categories</option>
+          <option value="Biryani">Biryani</option>
+          <option value="Rice">Rice</option>
+          <option value="Cooked Meals">Cooked Meals</option>
+          <option value="Bakery">Bakery</option>
+          <option value="Fruits">Fruits</option>
+          <option value="Vegetables">Vegetables</option>
+          <option value="Packaged Food">Packaged Food</option>
+        </select>
+      </div>
+
+      <div>
+        <select id="freshness-filter" class="form-control">
+          <option value="ALL">All Freshness</option>
+          <option value="FRESH">Fresh (> 2 hrs)</option>
+          <option value="EXPIRING_SOON">Expiring Soon (< 2 hrs)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Listings Grid -->
+    {% if recent_donations %}
+      <div class="grid-3">
+        {% for item in recent_donations %}
+          <div class="food-card filterable-food-card" 
+               data-title="{{ item.food_name | lower }}" 
+               data-category="{{ item.category }}" 
+               data-status="{{ item.status }}" 
+               data-expiry="{{ item.expiry_time }}">
+            
+            <div class="food-img-wrapper">
+              <img src="{{ item.image_url }}" alt="{{ item.food_name }}" class="food-img" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80'">
+              <span class="category-tag">{{ item.category }}</span>
+              <span class="freshness-timer" data-expiry="{{ item.expiry_time }}">Freshness...</span>
+            </div>
+
+            <div class="food-card-body">
+              <h3 class="food-title">{{ item.food_name }}</h3>
+              
+              <div class="food-meta">
+                <span><i class="fa-solid fa-box-archive"></i> {{ item.quantity }}</span>
+                <span><i class="fa-solid fa-users"></i> {{ item.servings }} Servings</span>
+              </div>
+
+              <p class="food-desc">{{ item.description }}</p>
+
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                <i class="fa-solid fa-location-dot" style="color: var(--primary);"></i> {{ item.pickup_address }}
+              </div>
+
+              <div class="food-footer">
+                <div>
+                  <small style="color: var(--text-muted); display: block;">Donor</small>
+                  <strong>{{ item.donor_name }}</strong>
+                </div>
+
+                <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">
+                  Claim Food
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="text-align: center; padding: 3rem;">
+        <i class="fa-solid fa-bowl-food" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+        <h3>No food donations available right now</h3>
+        <p style="color: var(--text-muted);">Check back soon or create a donation if you are a donor.</p>
+      </div>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}

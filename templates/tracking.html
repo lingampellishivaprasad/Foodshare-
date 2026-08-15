@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Delivery Tracking - FoodShare{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <a href="javascript:history.back()" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">
+        <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+      </a>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--dark); margin-top: 0.25rem;">
+        <i class="fa-solid fa-map-location-dot" style="color: var(--primary);"></i> Live Rescue Tracking
+      </h1>
+    </div>
+
+    <div>
+      <span class="status-pill status-{{ delivery.donation_status }}" style="font-size: 1rem; padding: 0.6rem 1.2rem;">
+        Status: {{ delivery.donation_status }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Delivery Details Overview Banner -->
+  <div class="card" style="margin-bottom: 2rem; background: white; padding: 1.5rem;">
+    <div class="grid-4">
+      <div>
+        <small style="color: var(--text-muted); font-weight: 600;">FOOD DONATION</small>
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--dark);">{{ delivery.food_name }}</h3>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">{{ delivery.quantity }} ({{ delivery.servings }} Servings)</span>
+      </div>
+
+      <div>
+        <small style="color: var(--text-muted); font-weight: 600;">DONOR (PICKUP)</small>
+        <strong style="display: block; color: var(--dark);">{{ delivery.donor_name }}</strong>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">{{ delivery.pickup_address }}</span>
+      </div>
+
+      <div>
+        <small style="color: var(--text-muted); font-weight: 600;">DELIVERY PARTNER</small>
+        <strong style="display: block; color: var(--dark);">{{ delivery.driver_name or 'Assigning Partner...' }}</strong>
+        <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-phone"></i> {{ delivery.driver_phone or 'N/A' }}</span>
+      </div>
+
+      <div>
+        <small style="color: var(--text-muted); font-weight: 600;">DESTINATION (SHELTER)</small>
+        <strong style="display: block; color: var(--dark);">{{ delivery.ngo_name }}</strong>
+        <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-phone"></i> {{ delivery.ngo_phone }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Map Canvas -->
+  <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 2rem; border: 2px solid var(--border);">
+    <div id="map" style="height: 450px; width: 100%; z-index: 1;"></div>
+  </div>
+
+  <!-- Visual Pipeline Progress Bar -->
+  <div class="card" style="padding: 1.5rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 1.5rem;">
+      <i class="fa-solid fa-route" style="color: var(--primary);"></i> Delivery Journey Milestone Tracking
+    </h3>
+
+    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; text-align: center;">
+      <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: {% if delivery.donation_status in ['ASSIGNED', 'PICKED_UP', 'IN_TRANSIT', 'NEAR_DESTINATION', 'DELIVERED', 'VERIFIED'] %}#d1fae5{% else %}#f1f5f9{% endif %};">
+        <i class="fa-solid fa-hand-holding-box" style="font-size: 1.2rem; color: var(--primary);"></i>
+        <div style="font-size: 0.8rem; font-weight: 700; margin-top: 0.25rem;">1. Assigned</div>
+      </div>
+
+      <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: {% if delivery.donation_status in ['PICKED_UP', 'IN_TRANSIT', 'NEAR_DESTINATION', 'DELIVERED', 'VERIFIED'] %}#d1fae5{% else %}#f1f5f9{% endif %};">
+        <i class="fa-solid fa-box" style="font-size: 1.2rem; color: var(--primary);"></i>
+        <div style="font-size: 0.8rem; font-weight: 700; margin-top: 0.25rem;">2. Picked Up</div>
+      </div>
+
+      <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: {% if delivery.donation_status in ['IN_TRANSIT', 'NEAR_DESTINATION', 'DELIVERED', 'VERIFIED'] %}#d1fae5{% else %}#f1f5f9{% endif %};">
+        <i class="fa-solid fa-truck-moving" style="font-size: 1.2rem; color: var(--primary);"></i>
+        <div style="font-size: 0.8rem; font-weight: 700; margin-top: 0.25rem;">3. In Transit</div>
+      </div>
+
+      <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: {% if delivery.donation_status in ['NEAR_DESTINATION', 'DELIVERED', 'VERIFIED'] %}#d1fae5{% else %}#f1f5f9{% endif %};">
+        <i class="fa-solid fa-location-crosshairs" style="font-size: 1.2rem; color: var(--primary);"></i>
+        <div style="font-size: 0.8rem; font-weight: 700; margin-top: 0.25rem;">4. Near Shelter</div>
+      </div>
+
+      <div style="padding: 0.75rem; border-radius: var(--radius-sm); background: {% if delivery.donation_status in ['DELIVERED', 'VERIFIED'] %}#d1fae5{% else %}#f1f5f9{% endif %};">
+        <i class="fa-solid fa-circle-check" style="font-size: 1.2rem; color: var(--primary);"></i>
+        <div style="font-size: 0.8rem; font-weight: 700; margin-top: 0.25rem;">5. Delivered</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Simulated Coordinates for Bangalore locations
+    const donorLat = 12.9716, donorLng = 77.5946;
+    const ngoLat = 12.9352, ngoLng = 77.6245;
+    
+    // Status based driver position simulation
+    const currentStatus = "{{ delivery.donation_status }}";
+    let driverLat = donorLat, driverLng = donorLng;
+
+    if (currentStatus === 'PICKED_UP') {
+        driverLat = 12.9650; driverLng = 77.6000;
+    } else if (currentStatus === 'IN_TRANSIT') {
+        driverLat = 12.9550; driverLng = 77.6100;
+    } else if (currentStatus === 'NEAR_DESTINATION') {
+        driverLat = 12.9400; driverLng = 77.6200;
+    } else if (currentStatus === 'DELIVERED' || currentStatus === 'VERIFIED') {
+        driverLat = ngoLat; driverLng = ngoLng;
+    }
+
+    // Initialize Map
+    const map = L.map('map').setView([12.9550, 77.6100], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Custom Icon SVG Generators
+    const createCustomIcon = (iconClass, color) => {
+        return L.divIcon({
+            className: 'custom-map-icon',
+            html: `<div style="background:${color}; color:white; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border:2px solid white; font-size:1.1rem;">
+                    <i class="${iconClass}"></i>
+                   </div>`,
+            iconSize: [38, 38],
+            iconAnchor: [19, 19]
+        });
+    };
+
+    // Add Markers
+    const donorMarker = L.marker([donorLat, donorLng], { icon: createCustomIcon('fa-solid fa-store', '#059669') })
+        .addTo(map)
+        .bindPopup(`<b>Donor (Pickup):</b><br>{{ delivery.donor_name }}<br>{{ delivery.pickup_address }}`);
+
+    const ngoMarker = L.marker([ngoLat, ngoLng], { icon: createCustomIcon('fa-solid fa-hand-holding-heart', '#f59e0b') })
+        .addTo(map)
+        .bindPopup(`<b>NGO Shelter:</b><br>{{ delivery.ngo_name }}`);
+
+    const driverMarker = L.marker([driverLat, driverLng], { icon: createCustomIcon('fa-solid fa-truck-fast', '#2563eb') })
+        .addTo(map)
+        .bindPopup(`<b>Delivery Partner:</b><br>{{ delivery.driver_name or 'Driver' }}<br>Status: ${currentStatus}`)
+        .openPopup();
+
+    // Draw Route Polyline
+    const polyline = L.polyline([
+        [donorLat, donorLng],
+        [driverLat, driverLng],
+        [ngoLat, ngoLng]
+    ], { color: '#3b82f6', weight: 4, dashArray: '8, 8' }).addTo(map);
+
+    map.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+});
+</script>
+{% endblock %}
